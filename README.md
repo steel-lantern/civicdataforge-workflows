@@ -27,4 +27,4 @@ Import any `.json` file directly into n8n (**Workflows → Import from File**) a
 See [`MCP-INTEGRATION-GUIDE.md`](./MCP-INTEGRATION-GUIDE.md) for Claude Desktop, Cursor, and n8n AI Agent configs across all 20 MCP-tagged `civicdataforge` Actors.
 
 ---
-*Built by [Steel Lantern](https://steellantern.com) · Need a custom enterprise data feed or 24/7 AI receptionist? Check out [Neverclosed](https://tryneverclosed.com) and [CivicDataForge](https://civicdataforge.steellantern.com).*
+*Built by [Steel Lantern](https://steellantern.com) · [Explore CivicDataForge](https://civicdataforge.steellantern.com).*
