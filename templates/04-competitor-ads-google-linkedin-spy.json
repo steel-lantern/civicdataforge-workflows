@@ -98,7 +98,7 @@
     },
     {
       "parameters": {
-        "content": "## Competitor Ad Creative Monitor (Google + LinkedIn)\n\nRuns every Monday to capture new competitor ad creatives from both Google Ads Transparency Center and LinkedIn Ad Library and posts a unified summary to Slack.\n\n### Quick Setup (2 min)\n1. Add your **Apify API token** to both scraper nodes.\n2. Enter competitor domains / advertiser names.\n3. Add your **Slack Webhook URL** in `Post Ad Intel to Slack`.",
+        "content": "## Competitor ads | Mondays\nReplace both example targets. Use saved Apify Header Auth credentials instead of the token query on each source. Connect a private Slack destination. See the repository guide for the self-hosted environment settings. Test before scheduling.",
         "height": 380,
         "width": 340,
         "color": 4
@@ -114,7 +114,7 @@
     },
     {
       "parameters": {
-        "content": "### Step 1: Dual-Platform Scrape\n- **Google Ads Transparency** (`$1.50/1k` all-in) pulls formats, dates & preview URLs.\n- **LinkedIn Ad Changes** (`$1.20/1k`) tracks new creatives, impressions & targeting.",
+        "content": "### Two separately priced sources\nGoogle charges per creative and separately for landing-page audits. Set `auditLandingPage` to `false` to skip audits. LinkedIn charges per creative. Check both Actor pages before running.",
         "height": 190,
         "width": 360,
         "color": 5
@@ -130,7 +130,7 @@
     },
     {
       "parameters": {
-        "content": "### Step 2: Marketing Channel Delivery\n- **Post Ad Intel to Slack** drops newly detected competitor creatives directly into your `#marketing` or `#competitor-intel` channel.",
+        "content": "### Slack delivery\nEach returned item can send a separate message. Test in a private channel with a low result limit before enabling the schedule.",
         "height": 220,
         "width": 320,
         "color": 6
