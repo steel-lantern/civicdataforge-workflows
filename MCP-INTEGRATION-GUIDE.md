@@ -1,50 +1,66 @@
-# CivicDataForge Apify MCP Integration & Directory Submission Pack
+# Connect CivicDataForge by Steel Lantern
 
-All **20 flagship CivicDataForge Apify Actors** are live, verified, and tagged `MCP_SERVERS` — ready for Claude Desktop, Cursor, Windsurf, OpenAI Agents SDK, LangChain, CrewAI, and n8n AI Agents via **Apify MCP** (`https://mcp.apify.com`).
+**Checking a rental permit?** Use the direct connection. **Tracking contract amendments or verifying citations?** Select those two tools on Apify. Start by seeing what your agent can access before you approve a run.
 
-## 1. Ready-to-Paste Client Config (Claude Desktop / Cursor)
-```json
-{
-  "mcpServers": {
-    "apify-civicdataforge": {
-      "url": "https://mcp.apify.com",
-      "headers": {
-        "Authorization": "Bearer YOUR_APIFY_API_TOKEN"
-      }
-    }
-  }
-}
+## Public records: connect directly
+
+Add this remote server using Streamable HTTP:
+
+```text
+https://civicdataforge.steellantern.com/mcp
 ```
 
-## 2. Directory Submission Copy (Ready for mcp.so, smithery.ai, glama.ai, awesome-mcp-servers)
-- **Title**: CivicDataForge — 20 Live B2B, Ad-Intel, E-Commerce & Public-Record MCP Tools on Apify
-- **Short Tagline**: Zero-login Amazon aspect sentiment & defect alerts, $0.90/1k Reddit buying-intent leads, flat $1.20–$1.50/1k Google & LinkedIn Ad Library scrapers, 10-city US building permits, and 5-ATS job feeds via Apify MCP.
-- **URL**: `https://apify.com/civicdataforge`
-- **Why AI Agents Choose CivicDataForge**:
-  - **Deterministic intelligence built-in** (buying-intent scores, defect-spike alerts, tech-stack detection, watchlist dedupe) — saves thousands of LLM tokens per run.
-  - **Flat, honest Pay-Per-Event pricing** (30%–85% below legacy stacked-fee scrapers).
-  - **100% live cloud verified** with Apify Residential Proxy support out of the box.
+In Claude, add a [custom remote connector](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp). In an editor with remote MCP support, add the URL to its server settings. For n8n, use an MCP client that supports Streamable HTTP. If yours only offers SSE, use the [workflow examples](./README.md) instead of pasting this into an SSE field.
 
-## 3. Included MCP-Tagged Actors (20 Live)
-| Cluster | Actor Slug | Edge |
+Refresh the tool list. Look for `civicdataforge_free_permit_check`. Discovery and the free permit helper do not require a key. Other tools can require payment and credentials. [Check coverage and plans](https://civicdataforge.steellantern.com/) before running a lookup.
+
+## Research: pick two tools on Apify
+
+Use this URL in a separate remote connection:
+
+```text
+https://mcp.apify.com?tools=civicdataforge/ai-citation-qa,civicdataforge/rfp-amendment-alerts
+```
+
+1. Sign in to Apify when prompted. If your client requires a bearer token, store it in its private credential settings for **mcp.apify.com**. Never paste it into a shared workflow, prompt or URL.
+2. Refresh the tool list. You should see `civicdataforge--ai-citation-qa` and `civicdataforge--rfp-amendment-alerts` alongside Apify's run and storage controls.
+3. Try this first: **List the input fields for the citation checker and the amendment tracker. Do not run either tool.** If you see a 401, check your Apify sign-in. If you see only general tools, confirm the URL includes the part after `?tools=`.
+4. Open the matching Store page below. Review the inputs, pricing and optional charges. Keep approval on for runs, start with one example and inspect the output before scheduling. Google landing-page audits and Reddit intent classification are separate charge events.
+
+## Pick a different tool
+
+Replace the text after `?tools=` with one or more IDs below, separated by commas. [Apify connection guide](https://docs.apify.com/mcp) · [All CivicDataForge Actors](https://apify.com/civicdataforge)
+
+| Use case | Store page and pricing | Tool ID |
 |---|---|---|
-| Growth & Ads | `civicdataforge/bulk-email-verifier-deliverability` | $0.65/1k, $0 charged on junk/dupes |
-| Growth & Ads | `civicdataforge/reddit-buying-intent-fast-scraper` | $0.90/1k + intent score + watchlist dedupe |
-| Growth & Ads | `civicdataforge/google-ads-transparency-all-in` | $1.50/1k flat RPC (vs $10/1k stacked) |
-| Growth & Ads | `civicdataforge/linkedin-ad-change-watch` | $1.20/1k + tech-stack + watchlist diff |
-| Growth & Ads | `civicdataforge/shortform-video-transcript-extractor` | YouTube + TikTok + Reels + hook analysis |
-| Growth & Ads | `civicdataforge/ad-to-offer-tracker` | Redirect-chain → live offer & promo diff |
-| E-Commerce | `civicdataforge/amazon-review-defect-alerts` | Zero-login 5★ histogram + aspect pos/neg counts & quotes |
-| E-Commerce | `civicdataforge/mobile-release-incident-feed` | 1-click iOS + Android release bug spikes |
-| E-Commerce | `civicdataforge/retail-price-stock-watch` | Shopify catalog + JSON-LD price-drop/restock alerts |
-| B2B & Public | `civicdataforge/permit-milestone-leads` | 10 US cities + $50k+ valuation filter ($2/1k) |
-| B2B & Public | `civicdataforge/job-feed-cleanup` | 5 ATS platforms + daily new-jobs watchlist ($1/1k) |
-| B2B & Public | `civicdataforge/rfp-amendment-alerts` | Live Grants.gov RFPs + deadline amendment diff |
-| B2B & Public | `civicdataforge/ai-citation-qa` | Verify AI answer citations, canonicals & soft-404s |
-| B2B & Public | `civicdataforge/commercial-lease-change-watch` | Live CRE URL & NYC COLP lease tracker |
-| B2B & Public | `civicdataforge/used-equipment-sold-comps` | Official sold equipment valuation comps |
-| Civic Records | `civicdataforge/fl-dbpr-vacation-rentals` | Florida DBPR vacation rental licenses |
-| Civic Records | `civicdataforge/restaurant-inspection-scores` | Municipal health inspection scores & violations |
-| Civic Records | `civicdataforge/epa-echo-facility-compliance` | EPA ECHO environmental compliance records |
-| Civic Records | `civicdataforge/cross-border-restricted-party-evidence` | Sanctions & restricted-party screening |
-| Civic Records | `civicdataforge/norway-company-evidence` | Brønnøysundregistrene Norway company records |
+| Sales and marketing | [Bulk Email Verifier — DNS, MX & Catch-All Checks](https://apify.com/civicdataforge/bulk-email-verifier-deliverability) | `civicdataforge/bulk-email-verifier-deliverability` |
+| Sales and marketing | [Reddit Scraper & Buying Intent Lead Finder](https://apify.com/civicdataforge/reddit-buying-intent-fast-scraper) | `civicdataforge/reddit-buying-intent-fast-scraper` |
+| Sales and marketing | [Google Ads Transparency Scraper by Domain or ID](https://apify.com/civicdataforge/google-ads-transparency-all-in) | `civicdataforge/google-ads-transparency-all-in` |
+| Sales and marketing | [LinkedIn Ad Library Scraper & Competitor Tracker](https://apify.com/civicdataforge/linkedin-ad-change-watch) | `civicdataforge/linkedin-ad-change-watch` |
+| Sales and marketing | [Reels, TikTok & YouTube Shorts Transcript Extractor](https://apify.com/civicdataforge/shortform-video-transcript-extractor) | `civicdataforge/shortform-video-transcript-extractor` |
+| Sales and marketing | [Ad Landing Page & Competitor Offer Tracker](https://apify.com/civicdataforge/ad-to-offer-tracker) | `civicdataforge/ad-to-offer-tracker` |
+| Retail and apps | [Amazon Review Analyzer & Product Defect Alerts](https://apify.com/civicdataforge/amazon-review-defect-alerts) | `civicdataforge/amazon-review-defect-alerts` |
+| Retail and apps | [iOS & Android App Review Alerts by Release](https://apify.com/civicdataforge/mobile-release-incident-feed) | `civicdataforge/mobile-release-incident-feed` |
+| Retail and apps | [Shopify, WooCommerce & BigCommerce Price Tracker](https://apify.com/civicdataforge/retail-price-stock-watch) | `civicdataforge/retail-price-stock-watch` |
+| Research and business | [US Building Permit Leads — 10 Markets](https://apify.com/civicdataforge/permit-milestone-leads) | `civicdataforge/permit-milestone-leads` |
+| Research and business | [ATS Job Scraper — Greenhouse, Lever, Ashby & More](https://apify.com/civicdataforge/job-feed-cleanup) | `civicdataforge/job-feed-cleanup` |
+| Research and business | [SAM.gov & Grants.gov RFP and Amendment Tracker](https://apify.com/civicdataforge/rfp-amendment-alerts) | `civicdataforge/rfp-amendment-alerts` |
+| Research and business | [AI Citation Checker — Broken Links & Redirects](https://apify.com/civicdataforge/ai-citation-qa) | `civicdataforge/ai-citation-qa` |
+| Research and business | [Commercial Lease Listings & Asking Rent Tracker](https://apify.com/civicdataforge/commercial-lease-change-watch) | `civicdataforge/commercial-lease-change-watch` |
+| Research and business | [Heavy Equipment Valuation — Comparable Sales](https://apify.com/civicdataforge/used-equipment-sold-comps) | `civicdataforge/used-equipment-sold-comps` |
+| Public records | [Florida Vacation Rental Licenses — DBPR Lookup](https://apify.com/civicdataforge/fl-dbpr-vacation-rentals) | `civicdataforge/fl-dbpr-vacation-rentals` |
+| Public records | [Restaurant Health Inspection & Violation Lookup](https://apify.com/civicdataforge/restaurant-inspection-scores) | `civicdataforge/restaurant-inspection-scores` |
+| Public records | [EPA ECHO Facility Compliance Lookup by FRS ID](https://apify.com/civicdataforge/epa-echo-facility-compliance) | `civicdataforge/epa-echo-facility-compliance` |
+| Public records | [US Restricted Party Screening — Consolidated List](https://apify.com/civicdataforge/cross-border-restricted-party-evidence) | `civicdataforge/cross-border-restricted-party-evidence` |
+| Public records | [Norway Company Lookup — Brønnøysund Register](https://apify.com/civicdataforge/norway-company-evidence) | `civicdataforge/norway-company-evidence` |
+
+<details>
+<summary>Connect all 20 examples at once</summary>
+
+```text
+https://mcp.apify.com?tools=civicdataforge/bulk-email-verifier-deliverability,civicdataforge/reddit-buying-intent-fast-scraper,civicdataforge/google-ads-transparency-all-in,civicdataforge/linkedin-ad-change-watch,civicdataforge/shortform-video-transcript-extractor,civicdataforge/ad-to-offer-tracker,civicdataforge/amazon-review-defect-alerts,civicdataforge/mobile-release-incident-feed,civicdataforge/retail-price-stock-watch,civicdataforge/permit-milestone-leads,civicdataforge/job-feed-cleanup,civicdataforge/rfp-amendment-alerts,civicdataforge/ai-citation-qa,civicdataforge/commercial-lease-change-watch,civicdataforge/used-equipment-sold-comps,civicdataforge/fl-dbpr-vacation-rentals,civicdataforge/restaurant-inspection-scores,civicdataforge/epa-echo-facility-compliance,civicdataforge/cross-border-restricted-party-evidence,civicdataforge/norway-company-evidence
+```
+
+</details>
+
+On December 20, 2026, the signed-in Apify tool list returned all 20 IDs above. This checks discovery, not paid execution or the availability of each underlying data source.
