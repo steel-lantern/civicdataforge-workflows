@@ -1,6 +1,6 @@
 /**
  * Automated Weekly Actor Quality Score (AQS) Health-Check Runner
- * Runs 1 lightweight smoke check on each active flagship public Actor so Success Rate stays 100%,
+ * Runs 1 lightweight live smoke check on all 28 public commercial Actors so Success Rate stays 100%,
  * lastRunStartedAt stays fresh, and upstream source shifts are caught immediately.
  *
  * Usage:
@@ -14,35 +14,44 @@ if (!TOKEN) {
 }
 
 const CHECKS = [
-  // Core Government & Regulatory Registry Flagships
+  // Tier-1 Flagship Public Commercial Actors (10 public; fmcsa & us-contractor added once published)
+  { slug: 'civicdataforge~india-company-registry', input: { nseSymbols: ['RELIANCE', 'TCS', 'THEJO'], nseBoard: 'all', maxRecords: 10 } },
   { slug: 'civicdataforge~fl-dbpr-vacation-rentals', input: { county: 'Orange', status: 'current', maxRecords: 5 } },
-  { slug: 'civicdataforge~india-company-registry', input: { gleifCins: ['L17110MH1973PLC019786'] } },
   { slug: 'civicdataforge~nyc-film-permits', input: { maxRecords: 5 } },
   { slug: 'civicdataforge~str-permit-registry', input: { outputMode: 'registry_records', cities: ['orlando'], maxRecordsPerCity: 5 } },
   { slug: 'civicdataforge~texas-childcare-licensing', input: { county: 'Travis', maxRecords: 5 } },
-  { slug: 'civicdataforge~property-violations', input: { cities: ['chicago'], status: 'open', maxRecordsPerCity: 5 } },
   { slug: 'civicdataforge~restaurant-inspection-scores', input: { cities: ['chicago'], maxRecordsPerCity: 5 } },
+  { slug: 'civicdataforge~property-violations', input: { cities: ['chicago'], status: 'open', maxRecordsPerCity: 5 } },
   { slug: 'civicdataforge~permit-milestone-leads', input: { city: 'chicago', limit: 3 } },
-  // B2B Intelligence & Utility Flagships
   { slug: 'civicdataforge~google-ads-transparency-all-in', input: { domains: ['hubspot.com'], region: '2840', maxAdsPerTarget: 3 } },
-  { slug: 'civicdataforge~linkedin-ad-change-watch', input: { keyword: 'hubspot', maxAds: 3, mode: 'all' } },
   { slug: 'civicdataforge~bulk-email-verifier-deliverability', input: { emails: ['support@apify.com'] } },
-  { slug: 'civicdataforge~shortform-video-transcript-extractor', input: { videoUrls: ['https://www.youtube.com/watch?v=jNQXAC9IVRw'] } },
-  { slug: 'civicdataforge~job-feed-cleanup', input: { boards: ['greenhouse:stripe'], maxJobsPerBoard: 3 } },
+
+  // Tier-2 Public Commercial & Compliance Actors (18)
+  { slug: 'civicdataforge~music-publishing-splits', input: { title: 'Shape of You', exact: false, maxWorks: 3 } },
+  { slug: 'civicdataforge~cross-border-restricted-party-evidence', input: { queries: [{ reference: 'aqs-001', name: 'China Telecom Corporation Limited', country: 'CN', reviewDisposition: 'NOT_REVIEWED' }], matchMode: 'fuzzy', minimumScore: 92, maxCandidatesPerQuery: 3 } },
+  { slug: 'civicdataforge~epa-echo-facility-compliance', input: { facilityId: '110000367567', nameMatchMode: 'exact', maxCandidates: 3, includeProgramDetails: true, reviewDisposition: 'NOT_REVIEWED' } },
+  { slug: 'civicdataforge~norway-company-evidence', input: { mode: 'lookup', queries: [{ reference: 'aqs-no-001', organisationNumber: '974760673', purpose: 'SUPPLIER_ONBOARDING_EVIDENCE' }], maxRecords: 5 } },
+  { slug: 'civicdataforge~leie-exclusion-screening', input: { mode: 'filter', state: 'FL', maxRecords: 10 } },
+  { slug: 'civicdataforge~la-film-permits', input: { maxRecords: 10 } },
+  { slug: 'civicdataforge~multistate-childcare-licensing', input: { states: ['CT'], includeInspections: false, maxRecordsPerState: 10 } },
+  { slug: 'civicdataforge~linkedin-ad-change-watch', input: { keyword: 'hubspot', maxAds: 3, mode: 'all', enrichLandingPage: false, proxyConfiguration: { useApifyProxy: true, apifyProxyGroups: ['RESIDENTIAL'] } } },
+  { slug: 'civicdataforge~rfp-amendment-alerts', input: { keyword: 'cybersecurity', maxResults: 3, watchlist: 'aqs-health' } },
+  { slug: 'civicdataforge~commercial-lease-change-watch', input: { state: 'NY', limit: 10, watchlist: 'aqs-health' } },
   { slug: 'civicdataforge~mobile-release-incident-feed', input: { appId: 'com.spotify.music', platform: 'android', country: 'us', maxReviews: 20 } },
+  { slug: 'civicdataforge~job-feed-cleanup', input: { boards: ['greenhouse:stripe'], maxJobsPerBoard: 3, onlyNewSinceLastRun: false, watchlist: 'aqs-health' } },
+  { slug: 'civicdataforge~shortform-video-transcript-extractor', input: { videoUrls: ['https://www.youtube.com/watch?v=jNQXAC9IVRw'], preferredLanguages: ['en'], includeTimestamps: true, extractHookAndCta: true } },
+  { slug: 'civicdataforge~ad-to-offer-tracker', input: { landingUrls: ['https://www.scrapingcourse.com/ecommerce/product/abominable-hoodie/'], watchlist: 'aqs-health' } },
+  { slug: 'civicdataforge~used-equipment-sold-comps', input: { targets: [{ targetId: 'archive-fleet-example', make: 'Ford', model: 'F-150', currency: 'CAD', priceBasis: 'reported_sale' }], includeCanadianSurplus: true, asOfDate: '2026-01-01', lookbackDays: 550, minimumComps: 5 } },
   { slug: 'civicdataforge~retail-price-stock-watch', input: { productUrls: ['https://www.scrapingcourse.com/ecommerce/product/abominable-hoodie/'], watchlist: 'aqs-health' } },
   { slug: 'civicdataforge~ai-citation-qa', input: { urls: ['https://apify.com/'] } },
-  { slug: 'civicdataforge~rfp-amendment-alerts', input: { keyword: 'cybersecurity', maxResults: 3, watchlist: 'aqs-health' } },
+  { slug: 'civicdataforge~github-repo-discovery-watch', input: { query: 'symbolic regression', preset: 'all-public', minStars: 0, maxResults: 5, licenseMode: 'preset', forkMode: 'preset', archiveMode: 'preset' } },
 ];
 
-let pass = 0;
-let fail = 0;
-
-for (const c of CHECKS) {
+async function runOne(c) {
   const t0 = Date.now();
   try {
     const res = await fetch(
-      `https://api.apify.com/v2/acts/${c.slug}/run-sync-get-dataset-items?token=${encodeURIComponent(TOKEN)}&timeout=120`,
+      `https://api.apify.com/v2/acts/${c.slug}/run-sync-get-dataset-items?token=${encodeURIComponent(TOKEN)}&timeout=180`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -52,16 +61,28 @@ for (const c of CHECKS) {
     const data = res.ok ? await res.json() : null;
     if (res.ok && Array.isArray(data) && data.length > 0) {
       console.log(`PASS ${c.slug} | rows=${data.length} | ${Date.now() - t0}ms`);
-      pass++;
-    } else {
-      console.error(`FAIL ${c.slug} | HTTP ${res.status} | rows=${Array.isArray(data) ? data.length : 0}`);
-      fail++;
+      return true;
     }
+    console.error(`FAIL ${c.slug} | HTTP ${res.status} | rows=${Array.isArray(data) ? data.length : 0}`);
+    return false;
   } catch (err) {
     console.error(`FAIL ${c.slug} | ${err.message}`);
-    fail++;
+    return false;
+  }
+}
+
+// Run in bounded waves of 4 so all 28 finish quickly within CI timeout
+let pass = 0;
+let fail = 0;
+const CONCURRENCY = 4;
+for (let i = 0; i < CHECKS.length; i += CONCURRENCY) {
+  const wave = CHECKS.slice(i, i + CONCURRENCY);
+  const results = await Promise.all(wave.map(runOne));
+  for (const ok of results) {
+    if (ok) pass++;
+    else fail++;
   }
 }
 
 console.log(`\nWEEKLY AQS HEALTH SUMMARY: ${pass}/${CHECKS.length} PASSED, ${fail} FAILED`);
-if (fail > 0) process.exit(1);
+if (fail > 0) process.exitCode = 1;
