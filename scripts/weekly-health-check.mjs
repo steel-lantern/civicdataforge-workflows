@@ -28,8 +28,8 @@ const CHECKS = [
 
   // Tier-2 Public Commercial & Compliance Actors (18)
   { slug: 'civicdataforge~music-publishing-splits', input: { title: 'Shape of You', exact: false, maxWorks: 3 } },
-  { slug: 'civicdataforge~cross-border-restricted-party-evidence', input: { queries: [{ reference: 'aqs-001', name: 'China Telecom Corporation Limited', country: 'CN', reviewDisposition: 'NOT_REVIEWED' }], matchMode: 'fuzzy', minimumScore: 92, maxCandidatesPerQuery: 3 } },
-  { slug: 'civicdataforge~epa-echo-facility-compliance', input: { facilityId: '110000367567', nameMatchMode: 'exact', maxCandidates: 3, includeProgramDetails: true, reviewDisposition: 'NOT_REVIEWED' } },
+  { slug: 'civicdataforge~cross-border-restricted-party-evidence', input: { queries: [{ reference: 'aqs-001', name: 'China Telecom Corporation Limited', country: 'CN', reviewDisposition: 'NOT_REVIEWED' }], matchMode: 'fuzzy', minimumScore: 90, maxCandidatesPerQuery: 3 }, check: (d) => d.some((r) => r.screening_decision === 'POTENTIAL_MATCH_REVIEW_REQUIRED') },
+  { slug: 'civicdataforge~epa-echo-facility-compliance', input: { facilityId: '110000367567', nameMatchMode: 'exact', maxCandidates: 3, includeProgramDetails: true, reviewDisposition: 'NOT_REVIEWED' }, check: (d) => d.some((r) => r.decision === 'EVIDENCE_FOUND' && Boolean(r.facility_name)) },
   { slug: 'civicdataforge~norway-company-evidence', input: { mode: 'lookup', queries: [{ reference: 'aqs-no-001', organisationNumber: '974760673', purpose: 'SUPPLIER_ONBOARDING_EVIDENCE' }], maxRecords: 5 } },
   { slug: 'civicdataforge~leie-exclusion-screening', input: { mode: 'filter', state: 'FL', maxRecords: 10 } },
   { slug: 'civicdataforge~la-film-permits', input: { maxRecords: 10 } },
@@ -41,7 +41,7 @@ const CHECKS = [
   { slug: 'civicdataforge~job-feed-cleanup', input: { boards: ['greenhouse:stripe'], maxJobsPerBoard: 3, onlyNewSinceLastRun: false, watchlist: 'aqs-health' } },
   { slug: 'civicdataforge~shortform-video-transcript-extractor', input: { videoUrls: ['https://www.youtube.com/watch?v=jNQXAC9IVRw'], preferredLanguages: ['en'], includeTimestamps: true, extractHookAndCta: true } },
   { slug: 'civicdataforge~ad-to-offer-tracker', input: { landingUrls: ['https://www.scrapingcourse.com/ecommerce/product/abominable-hoodie/'], watchlist: 'aqs-health' } },
-  { slug: 'civicdataforge~used-equipment-sold-comps', input: { targets: [{ targetId: 'archive-fleet-example', make: 'Ford', model: 'F-150', currency: 'CAD', priceBasis: 'reported_sale' }], includeCanadianSurplus: true, asOfDate: '2026-01-01', lookbackDays: 550, minimumComps: 5 } },
+  { slug: 'civicdataforge~used-equipment-sold-comps', input: { targets: [{ targetId: 'archive-fleet-example', make: 'Ford', model: 'F-150', currency: 'CAD', priceBasis: 'reported_sale' }], includeCanadianSurplus: true, asOfDate: '2026-01-01', lookbackDays: 550, minimumComps: 5 }, check: (d) => d.some((r) => r.status === 'supported_range' && Number(r.median) > 1000) },
   { slug: 'civicdataforge~retail-price-stock-watch', input: { productUrls: ['https://www.scrapingcourse.com/ecommerce/product/abominable-hoodie/'], watchlist: 'aqs-health' } },
   { slug: 'civicdataforge~ai-citation-qa', input: { urls: ['https://apify.com/'] } },
   { slug: 'civicdataforge~github-repo-discovery-watch', input: { query: 'symbolic regression', preset: 'all-public', minStars: 0, maxResults: 5, licenseMode: 'preset', forkMode: 'preset', archiveMode: 'preset' } },
@@ -59,11 +59,12 @@ async function runOne(c) {
       }
     );
     const data = res.ok ? await res.json() : null;
-    if (res.ok && Array.isArray(data) && data.length > 0) {
+    const semanticOk = !c.check || (Array.isArray(data) && c.check(data));
+    if (res.ok && Array.isArray(data) && data.length > 0 && semanticOk) {
       console.log(`PASS ${c.slug} | rows=${data.length} | ${Date.now() - t0}ms`);
       return true;
     }
-    console.error(`FAIL ${c.slug} | HTTP ${res.status} | rows=${Array.isArray(data) ? data.length : 0}`);
+    console.error(`FAIL ${c.slug} | HTTP ${res.status} | rows=${Array.isArray(data) ? data.length : 0} | semanticOk=${semanticOk}`);
     return false;
   } catch (err) {
     console.error(`FAIL ${c.slug} | ${err.message}`);
