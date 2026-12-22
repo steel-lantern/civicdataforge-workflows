@@ -1,0 +1,274 @@
+{
+  "name": "India Company KYB Verification (3.73M MCA + GLEIF + NSE) -> Slack",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-06",
+      "name": "Manual Trigger (Test First)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "companyQuery",
+              "value": "RAZORPAY",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "stateFilter",
+              "value": "Karnataka",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "maxRecords",
+              "value": 10,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-input-06",
+      "name": "Set Company Query",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        420,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/civicdataforge~india-company-registry/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ snapshotNameContains: $json.companyQuery, snapshotState: $json.stateFilter, maxRecords: $json.maxRecords }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "apify-india-06",
+      "name": "Run India Company Registry Actor",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        320
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_APIFY_HEADER_AUTH",
+          "name": "Apify Bearer Header Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.cin || $json.companyName || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-match-06",
+      "name": "Has Registry Record?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        940,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `India Company Match: *${$json.companyName || $json.legalName || 'Unknown'}*\\n• CIN: \\`${$json.cin || 'N/A'}\\`\\n• Status: ${$json.companyStatus || $json.status || 'N/A'}\\n• Class: ${$json.companyClass || 'N/A'} | State: ${$json.state || 'N/A'}\\n• Source: ${$json.source || 'CivicDataForge India Registry'}` }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "slack-notify-06",
+      "name": "Post KYB Summary to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        240
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "err-trigger-06",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `⚠️ India KYB workflow error in node *${$json.execution?.lastNodeExecuted || 'unknown'}*: ${$json.execution?.error?.message || 'Check n8n execution log'}` }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "err-slack-06",
+      "name": "Alert on Workflow Error",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        620
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## India Company KYB Verification (Zero Third-Party API Key)\n\nQueries `civicdataforge/india-company-registry` across 3.73M Indian MCA private/public companies (or switch input keys to `gleifNameContains` / `nseSymbols` for live daily GLEIF & NSE feeds).\n\n### Setup (2 minutes)\n1. Create an **HTTP Header Auth** credential named `Authorization` with value `Bearer YOUR_APIFY_TOKEN`.\n2. Attach it to **Run India Company Registry Actor**.\n3. Set `SLACK_WEBHOOK_URL` (or replace the last node with Slack / Google Sheets / HubSpot).\n4. Inspect live 5-row previews at `https://civicdataforge.steellantern.com/data-shop`.",
+        "height": 360,
+        "width": 360,
+        "color": 4
+      },
+      "id": "note-overview-06",
+      "name": "Sticky Note — Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 1: Parameterized Lookup\n- Supports `snapshotNameContains`, `snapshotState`, `snapshotClass`, `gleifNameContains`, and `nseSymbols`.\n- Every run also writes `REPORT.html` and `LEADS-READY.csv` to the Apify run's Key-Value Store.",
+        "height": 180,
+        "width": 480,
+        "color": 5
+      },
+      "id": "note-step1-06",
+      "name": "Sticky Note — Query Modes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        380,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Step 2: Fail-Closed Routing & Error Alerts\n- Empty matches stop cleanly at **Has Registry Record?**.\n- Runtime or quota failures trigger **Error Trigger -> Alert on Workflow Error**.",
+        "height": 180,
+        "width": 380,
+        "color": 6
+      },
+      "id": "note-step2-06",
+      "name": "Sticky Note — Guardrails",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        920,
+        40
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger (Test First)": {
+      "main": [
+        [
+          {
+            "node": "Set Company Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Company Query": {
+      "main": [
+        [
+          {
+            "node": "Run India Company Registry Actor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run India Company Registry Actor": {
+      "main": [
+        [
+          {
+            "node": "Has Registry Record?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Registry Record?": {
+      "main": [
+        [
+          {
+            "node": "Post KYB Summary to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Alert on Workflow Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

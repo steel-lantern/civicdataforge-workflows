@@ -26,6 +26,12 @@ Use **Workflows → Import from File**. Leave scheduling off while you test with
 3. [`03-high-ticket-building-permits-10-cities.json`](./templates/03-high-ticket-building-permits-10-cities.json) — **Daily $50k+ US Building Permit Leads (Chicago example) → CRM/Slack** (`$2.00` per 1,000 returned rows; one city per request)
 4. [Google and LinkedIn ad alerts](./templates/04-competitor-ads-google-linkedin-spy.json) — Every Monday, run both sources and send one Slack message per returned item. The [Google Actor](https://apify.com/civicdataforge/google-ads-transparency-all-in) also charges separately for landing-page audits. This example enables them; set `auditLandingPage` to `false` to skip them. [LinkedIn pricing](https://apify.com/civicdataforge/linkedin-ad-change-watch) is separate.
 5. [`05-daily-new-ats-jobs-5-platforms.json`](./templates/05-daily-new-ats-jobs-5-platforms.json) — **Daily ATS Job Alerts (three example boards) → Slack** (`$1.00/1k`, Greenhouse, Ashby and Lever)
+6. [`06-india-company-kyb-verification-to-slack.json`](./templates/06-india-company-kyb-verification-to-slack.json) — **India Company KYB Verification (3.73M MCA + GLEIF + NSE) → Slack** (Zero third-party API key; uses safe n8n Header Auth + `Error Trigger`)
+7. [`07-supplier-sanctions-and-epa-screening.json`](./templates/07-supplier-sanctions-and-epa-screening.json) — **Supplier Due Diligence: US Restricted-Party Screening (ITA CSL) + EPA Facility Compliance → Compliance Alert** (Parallel federal checks, explicit review boundaries, Header Auth + `Error Trigger`)
+8. [`08-bulk-email-hygiene-dns-dmarc-audit.json`](./templates/08-bulk-email-hygiene-dns-dmarc-audit.json) — **CRM Lead List Hygiene: Bulk MX, SPF & DMARC Audit → Clean vs Suppressed** (`$0.65/1k`, `$0` for duplicates/syntax junk, Header Auth + `Error Trigger`)
+
+## Inspect Live 5-Row Previews Before Running
+Browse all 30 commercial products and open capped live `REPORT.html` executive briefs and `LEADS-READY.csv` downloads at **[civicdataforge.steellantern.com/data-shop](https://civicdataforge.steellantern.com/data-shop)**.
 
 ## AI Agent / MCP Setup
 See [`MCP-INTEGRATION-GUIDE.md`](./MCP-INTEGRATION-GUIDE.md) for Claude Desktop, Cursor, and n8n AI Agent configs for selected `civicdataforge` Actors.

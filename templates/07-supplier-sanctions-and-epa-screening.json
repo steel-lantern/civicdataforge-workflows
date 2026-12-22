@@ -1,0 +1,306 @@
+{
+  "name": "Supplier Due Diligence: US Restricted-Party Screening + EPA Compliance -> Compliance Alert",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-07",
+      "name": "Manual Trigger (Test First)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "s1",
+              "name": "entityName",
+              "value": "China Telecom",
+              "type": "string"
+            },
+            {
+              "id": "s2",
+              "name": "epaFacilityName",
+              "value": "3M",
+              "type": "string"
+            },
+            {
+              "id": "s3",
+              "name": "epaState",
+              "value": "AL",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-supplier-07",
+      "name": "Set Supplier & Facility",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        420,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/civicdataforge~cross-border-restricted-party-evidence/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ queries: [{ reference: 'supplier-check-1', entityName: $json.entityName, purpose: 'SUPPLIER_ONBOARDING_EVIDENCE' }], maxRecords: 5 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "apify-csl-07",
+      "name": "Screen US Restricted Parties (ITA CSL)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        220
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_APIFY_HEADER_AUTH",
+          "name": "Apify Bearer Header Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/civicdataforge~epa-echo-facility-compliance/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ queries: [{ reference: 'facility-check-1', facilityName: $json.epaFacilityName, state: $json.epaState, purpose: 'FACILITY_COMPLIANCE_RESEARCH' }], maxRecords: 5 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "apify-epa-07",
+      "name": "Check US EPA Facility Records",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        440
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_APIFY_HEADER_AUTH",
+          "name": "Apify Bearer Header Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.decision || $json.status || '' }}",
+              "rightValue": "POTENTIAL_MATCH",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-hit-07",
+      "name": "Requires Compliance Review?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        980,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `🚨 *Restricted-Party Review Required*\\n• Decision: ${$json.decision}\\n• Top Candidate: ${$json.candidates?.[0]?.name || $json.matchedName || 'Inspect dataset'}\\n• Source List: ${$json.candidates?.[0]?.source || 'US ITA CSL'}\\n• Note: Human compliance review required; not an automated legal determination.` }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "slack-csl-07",
+      "name": "Escalate Sanctions Hit to Compliance",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1240,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `🏭 *EPA Facility Evidence Packet*\\n• Decision: ${$json.decision}\\n• Facility: ${$json.facility?.name || $json.facilityName || 'Inspect dataset'}\\n• Registry ID: ${$json.facility?.registryId || 'N/A'}\\n• Note: Published records only; environmental-safety verdict remains UNKNOWN.` }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "slack-epa-07",
+      "name": "Send EPA Evidence Summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        980,
+        440
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "err-trigger-07",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: `⚠️ Supplier screening workflow failed at *${$json.execution?.lastNodeExecuted || 'unknown'}*: ${$json.execution?.error?.message || 'Inspect n8n logs'}` }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "err-slack-07",
+      "name": "Notify Ops on Screening Failure",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Automated Supplier Compliance Packet (ITA CSL + US EPA)\n\nRuns two official federal evidence checks in parallel:\n1. **US Restricted-Party Screening** (`civicdataforge/cross-border-restricted-party-evidence`) — OFAC SDN, BIS Entity List, DDTC & ITA Consolidated Screening List.\n2. **US EPA Facility Compliance** (`civicdataforge/epa-echo-facility-compliance`) — official EPA registrations, inspections, and enforcement records.\n\n### Compliance Boundary\nOutputs preserve official citations and explicit review states. Never treat an empty result as automated legal clearance.\n\n### Setup\nAttach an **HTTP Header Auth** credential (`Authorization: Bearer YOUR_APIFY_TOKEN`) to both Apify nodes and set `SLACK_WEBHOOK_URL`.",
+        "height": 390,
+        "width": 370,
+        "color": 4
+      },
+      "id": "note-overview-07",
+      "name": "Sticky Note — Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -230,
+        40
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger (Test First)": {
+      "main": [
+        [
+          {
+            "node": "Set Supplier & Facility",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Supplier & Facility": {
+      "main": [
+        [
+          {
+            "node": "Screen US Restricted Parties (ITA CSL)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check US EPA Facility Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Screen US Restricted Parties (ITA CSL)": {
+      "main": [
+        [
+          {
+            "node": "Requires Compliance Review?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Requires Compliance Review?": {
+      "main": [
+        [
+          {
+            "node": "Escalate Sanctions Hit to Compliance",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Check US EPA Facility Records": {
+      "main": [
+        [
+          {
+            "node": "Send EPA Evidence Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Notify Ops on Screening Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
