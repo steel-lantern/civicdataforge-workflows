@@ -1,5 +1,5 @@
 {
-  "name": "Supplier Due Diligence: US Restricted-Party Screening + EPA Compliance -> Compliance Alert",
+  "name": "Supplier Check: Sanctions Lists + EPA Records -> Compliance Alert",
   "nodes": [
     {
       "parameters": {},
@@ -24,14 +24,8 @@
             },
             {
               "id": "s2",
-              "name": "epaFacilityName",
-              "value": "3M",
-              "type": "string"
-            },
-            {
-              "id": "s3",
-              "name": "epaState",
-              "value": "AL",
+              "name": "epaFacilityId",
+              "value": "110000367567",
               "type": "string"
             }
           ]
@@ -55,13 +49,13 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ queries: [{ reference: 'supplier-check-1', entityName: $json.entityName, purpose: 'SUPPLIER_ONBOARDING_EVIDENCE' }], maxRecords: 5 }) }}",
+        "jsonBody": "={{ JSON.stringify({ queries: [{ reference: 'supplier-check-1', name: $json.entityName }], maxCandidatesPerQuery: 5 }) }}",
         "options": {
           "timeout": 120000
         }
       },
       "id": "apify-csl-07",
-      "name": "Screen US Restricted Parties (ITA CSL)",
+      "name": "Screen Sanctions Lists (US, UK, EU, UN)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -83,7 +77,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ queries: [{ reference: 'facility-check-1', facilityName: $json.epaFacilityName, state: $json.epaState, purpose: 'FACILITY_COMPLIANCE_RESEARCH' }], maxRecords: 5 }) }}",
+        "jsonBody": "={{ JSON.stringify({ facilityId: $json.epaFacilityId, batchReference: 'facility-check-1' }) }}",
         "options": {
           "timeout": 120000
         }
@@ -114,11 +108,11 @@
           "conditions": [
             {
               "id": "c1",
-              "leftValue": "={{ $json.decision || $json.status || '' }}",
-              "rightValue": "POTENTIAL_MATCH",
+              "leftValue": "={{ $json.result || 'Not fully checked' }}",
+              "rightValue": "No match found",
               "operator": {
                 "type": "string",
-                "operation": "contains"
+                "operation": "notEquals"
               }
             }
           ],
@@ -141,7 +135,7 @@
         "url": "={{ $env.SLACK_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: `🚨 *Restricted-Party Review Required*\\n• Decision: ${$json.decision}\\n• Top Candidate: ${$json.candidates?.[0]?.name || $json.matchedName || 'Inspect dataset'}\\n• Source List: ${$json.candidates?.[0]?.source || 'US ITA CSL'}\\n• Note: Human compliance review required; not an automated legal determination.` }) }}",
+        "jsonBody": "={{ JSON.stringify({ text: `🚨 *Restricted-Party Review Required*\\n• Name checked: ${$json.name_searched || 'see the Apify run'}\\n• Result: ${$json.result || 'Not fully checked'}, score ${$json.score ?? 'none'}\\n• Listed name: ${$json.matched_name || 'none'}\\n• List: ${$json.list || 'none'}\\n• Why: ${$json.why || 'see the Apify run'}\\n• Source: ${$json.link || 'see the Apify run'}\\n• Note: Human compliance review required; not an automated legal determination.` }) }}",
         "options": {
           "timeout": 30000
         }
@@ -161,7 +155,7 @@
         "url": "={{ $env.SLACK_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: `🏭 *EPA Facility Evidence Packet*\\n• Decision: ${$json.decision}\\n• Facility: ${$json.facility?.name || $json.facilityName || 'Inspect dataset'}\\n• Registry ID: ${$json.facility?.registryId || 'N/A'}\\n• Note: Published records only; environmental-safety verdict remains UNKNOWN.` }) }}",
+        "jsonBody": "={{ JSON.stringify({ text: `🏭 *EPA Facility Evidence Packet*\\n• Decision: ${$json.decision}\\n• Facility: ${$json.facility_name || 'see the Apify run'}\\n• Registry ID: ${$json.facility_registry_id || 'N/A'}\\n• EPA status: ${$json.published_compliance_status || 'not published'}\\n• Note: Published records only; environmental-safety verdict remains UNKNOWN.` }) }}",
         "options": {
           "timeout": 30000
         }
@@ -208,7 +202,7 @@
     },
     {
       "parameters": {
-        "content": "## Automated Supplier Compliance Packet (ITA CSL + US EPA)\n\nRuns two official federal evidence checks in parallel:\n1. **US Restricted-Party Screening** (`civicdataforge/cross-border-restricted-party-evidence`) — OFAC SDN, BIS Entity List, DDTC & ITA Consolidated Screening List.\n2. **US EPA Facility Compliance** (`civicdataforge/epa-echo-facility-compliance`) — official EPA registrations, inspections, and enforcement records.\n\n### Compliance Boundary\nOutputs preserve official citations and explicit review states. Never treat an empty result as automated legal clearance.\n\n### Setup\nAttach an **HTTP Header Auth** credential (`Authorization: Bearer YOUR_APIFY_TOKEN`) to both Apify nodes and set `SLACK_WEBHOOK_URL`.",
+        "content": "## Supplier check (sanctions lists + US EPA)\n\nRuns two checks against official records in parallel:\n1. **Sanctions screening** (`civicdataforge/cross-border-restricted-party-evidence`): the US Consolidated Screening List, the UK Sanctions List with its UN listings, and the EU list. Every result except `No match found` goes to a person, `Not fully checked` included.\n2. **US EPA Facility Compliance** (`civicdataforge/epa-echo-facility-compliance`) — official EPA registrations, inspections, and enforcement records.\n\n### Compliance Boundary\nOutputs preserve official citations and explicit review states. Never treat an empty result as automated legal clearance.\n\n### Setup\nAttach an **HTTP Header Auth** credential (`Authorization: Bearer YOUR_APIFY_TOKEN`) to both Apify nodes and set `SLACK_WEBHOOK_URL`.",
         "height": 390,
         "width": 370,
         "color": 4
@@ -239,7 +233,7 @@
       "main": [
         [
           {
-            "node": "Screen US Restricted Parties (ITA CSL)",
+            "node": "Screen Sanctions Lists (US, UK, EU, UN)",
             "type": "main",
             "index": 0
           },
@@ -251,7 +245,7 @@
         ]
       ]
     },
-    "Screen US Restricted Parties (ITA CSL)": {
+    "Screen Sanctions Lists (US, UK, EU, UN)": {
       "main": [
         [
           {

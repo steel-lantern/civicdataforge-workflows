@@ -6,32 +6,38 @@ Start with one source record before you connect a CRM. These integration example
 
 | Question | Run this starter | What to check before acting |
 | --- | --- | --- |
-| Where has a permit just been issued? | [Permit Milestones](https://apify.com/civicdataforge/permit-milestone-leads) | Open `evidenceUrl` and check the issue date and scope. Keep `eventId` as the unique key so a second import won't create another task for the same event. |
-| Which buildings have outstanding issues? | [Property Violations](https://apify.com/civicdataforge/property-violations) | Filter to `OPEN`, group by address and retain each `violation_id`. Follow `source_url` before making a decision. Multiple violations can belong to one building. |
-| Is there a short-term rental record for this address? | [STR Permit Registry](https://apify.com/civicdataforge/str-permit-registry) | Compare the address and jurisdiction against the source. A match is evidence of a record, not a legal determination. No match does not establish that no permit is required. |
+| Where has a permit just been issued? | [Building permits](https://apify.com/civicdataforge/building-permits-scraper) | Open `sourcePage` and check the issue date and the work. Use city and `permitId` together as the unique key so a second import won't create another task for the same permit. |
+| Which buildings have outstanding issues? | [Property violations](https://apify.com/civicdataforge/property-violations) | Choose open violations and group by address. Follow the source link before making a decision. Multiple violations can belong to one building. |
+| Is there a short-term rental record for this address? | [STR permit registry](https://apify.com/civicdataforge/str-permit-registry) | Choose address evidence. Compare the address and jurisdiction against the source. A match is evidence of a record, not a legal determination. No match does not establish that no permit is required. |
 
 **Try it without credentials for a CRM.** Open one Actor, check the prefilled input and current price, then run it once. Export the dataset as CSV. Open one source link and compare it with the row before connecting automation.
 
-In our December 15, 2026 starter tests we saw 13 distinct Brooklyn permit events, 10 open Chicago violation records and one Orlando registry match. These are separate searches, not a single joined list. Counts change with the sources; none of these results establishes purchase intent.
-
 ## Choose an n8n workflow
+
 Use **Workflows → Import from File**. Leave scheduling off while you test with a private destination. Check each Actor’s current price before the first execution.
 
-- **03–05** expect a self-hosted instance with access to `APIFY_TOKEN` and `SLACK_WEBHOOK_URL` (use `CRM_OR_SLACK_WEBHOOK_URL` instead for 03). The supplied Apify requests use a token query parameter. For safer setup, remove that parameter and connect an n8n Header Auth credential with the name `Authorization` and value `Bearer YOUR_APIFY_TOKEN`. Do not save secrets in shared exports.
-- If your instance blocks environment variables, keep that protection on. Use saved credentials and replace the delivery step with a connected Slack or CRM node. Test one record before scheduling.
+- Every workflow calls Apify with an n8n **Header Auth** credential: name `Authorization`, value `Bearer YOUR_APIFY_TOKEN`. Do not save secrets in shared exports.
+- The Slack steps read `SLACK_WEBHOOK_URL` from the n8n environment. If your instance blocks environment variables, keep that protection on and replace the delivery step with a connected Slack or CRM node. Test one record before scheduling.
 
-1. [`03-high-ticket-building-permits-10-cities.json`](./templates/03-high-ticket-building-permits-10-cities.json) — **Daily $50k+ US Building Permit Leads (Chicago example) → CRM/Slack** (`$2.00` per 1,000 returned rows; one city per request)
-2. [Google and LinkedIn ad alerts](./templates/04-competitor-ads-google-linkedin-spy.json) — Every Monday, run both sources and send one Slack message per returned item. The [Google Actor](https://apify.com/civicdataforge/google-ads-transparency-all-in) also charges separately for landing-page audits. This example enables them; set `auditLandingPage` to `false` to skip them. [LinkedIn pricing](https://apify.com/civicdataforge/linkedin-ad-change-watch) is separate.
-3. [`05-daily-new-ats-jobs-5-platforms.json`](./templates/05-daily-new-ats-jobs-5-platforms.json) — **Daily ATS Job Alerts (three example boards) → Slack** (`$1.00/1k`, Greenhouse, Ashby and Lever)
-4. [`06-india-company-kyb-verification-to-slack.json`](./templates/06-india-company-kyb-verification-to-slack.json) — **India Company KYB Verification (3.73M MCA + GLEIF + NSE) → Slack** (Zero third-party API key; uses safe n8n Header Auth + `Error Trigger`)
-5. [`07-supplier-sanctions-and-epa-screening.json`](./templates/07-supplier-sanctions-and-epa-screening.json) — **Supplier Due Diligence: US Restricted-Party Screening (ITA CSL) + EPA Facility Compliance → Compliance Alert** (Parallel federal checks, explicit review boundaries, Header Auth + `Error Trigger`)
-6. [`08-bulk-email-hygiene-dns-dmarc-audit.json`](./templates/08-bulk-email-hygiene-dns-dmarc-audit.json) — **CRM Lead List Hygiene: Bulk MX, SPF & DMARC Audit → Clean vs Suppressed** (`$0.65/1k`, `$0` for duplicates/syntax junk, Header Auth + `Error Trigger`)
+1. [`03-building-permit-leads.json`](./templates/03-building-permit-leads.json): every morning, new building permits worth $50,000 or more (Chicago in the example) to Slack or your CRM. You only get, and pay for, permits the list has not given you before.
+2. [`06-india-company-kyb-verification-to-slack.json`](./templates/06-india-company-kyb-verification-to-slack.json): look up an Indian company in the MCA register and post its status to Slack. No other API key is needed.
+3. [`07-supplier-sanctions-and-epa-screening.json`](./templates/07-supplier-sanctions-and-epa-screening.json): check a supplier against the US, UK, EU and UN sanctions lists and one facility in EPA records. Everything except a clear "No match found" goes to a person.
 
-## Inspect Live 5-Row Previews Before Running
-Browse all 30 commercial products and open capped live `REPORT.html` executive briefs and `LEADS-READY.csv` downloads at **[civicdataforge.steellantern.com/data-shop](https://civicdataforge.steellantern.com/data-shop)**.
+## Check the templates
+
+```sh
+node --test test/*.test.mjs
+```
+
+The tests hold every template against the live Apify input forms and fail when a product named here is not public. They need the internet, but no token, and they start no run.
+
+## See sample results first
+
+The [CivicDataForge site](https://civicdataforge.steellantern.com/#records) has a page for each record product with real rows and its price.
 
 ## AI Agent / MCP Setup
-See [`MCP-INTEGRATION-GUIDE.md`](./MCP-INTEGRATION-GUIDE.md) for Claude Desktop, Cursor, and n8n AI Agent configs for selected `civicdataforge` Actors.
+
+See [`MCP-INTEGRATION-GUIDE.md`](./MCP-INTEGRATION-GUIDE.md) to connect Claude, an editor or n8n to the 19 CivicDataForge tools.
 
 ---
 *Built by [Steel Lantern](https://steellantern.com) · [Explore CivicDataForge](https://civicdataforge.steellantern.com).*

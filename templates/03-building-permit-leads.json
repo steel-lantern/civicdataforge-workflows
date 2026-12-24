@@ -1,5 +1,5 @@
 {
-  "name": "Daily $50k+ US Building Permit Leads (10 Cities) → Webhook/CRM",
+  "name": "Daily $50k+ US Building Permit Leads → Slack or CRM",
   "nodes": [
     {
       "parameters": {
@@ -24,19 +24,12 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/civicdataforge~permit-milestone-leads/run-sync-get-dataset-items",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "token",
-              "value": "={{ $env.APIFY_TOKEN }}"
-            }
-          ]
-        },
+        "url": "https://api.apify.com/v2/acts/civicdataforge~building-permits-scraper/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "{\n  \"city\": \"chicago\",\n  \"minEstimatedCost\": 50000,\n  \"limit\": 50,\n  \"includeStreet\": true\n}",
+        "jsonBody": "{\n  \"cities\": [\"chicago\"],\n  \"minEstimatedCost\": 50000,\n  \"onlyNewSince\": \"n8n-daily-permits\",\n  \"maxResults\": 50\n}",
         "options": {
           "timeout": 120000
         }
@@ -48,15 +41,24 @@
       "position": [
         480,
         300
-      ]
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_APIFY_HEADER_AUTH",
+          "name": "Apify Bearer Header Auth"
+        }
+      }
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $env.CRM_OR_SLACK_WEBHOOK_URL }}",
+        "url": "={{ $env.SLACK_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: `🏗️ *High-Ticket Permit Lead (${$json.city.toUpperCase()})*\\n*Address*: ${$json.projectStreet}\\n*Est. Value*: $${($json.estimatedCost || 0).toLocaleString()}\\n*Trade*: ${$json.trade}\\n*Scope*: ${($json.description || '').slice(0, 220)}` }) }}"
+        "jsonBody": "={{ JSON.stringify({ text: `🏗️ *New permit: ${$json.city || 'city not given'}*\\n*Address*: ${$json.address || 'not published'}\\n*Project value*: $${($json.estimatedCost || 0).toLocaleString()}\\n*Trade*: ${$json.trade || 'not published'}\\n*Contractor*: ${$json.contractor || 'not published'} ${$json.contractorPhone || ''}\\n*Work*: ${($json.description || '').slice(0, 220)}\\n*Permit*: ${$json.permitId || ''}, issued ${$json.issuedOn || ''}\\n*Source*: ${$json.sourcePage || ''}` }) }}",
+        "options": {
+          "timeout": 30000
+        }
       },
       "id": "push-crm",
       "name": "Deliver Lead to CRM / Slack",
@@ -69,7 +71,7 @@
     },
     {
       "parameters": {
-        "content": "## High-Ticket Building Permit Leads (10 US Cities)\n\nExtracts newly filed construction & building permits (`$50k+` valuation) across 10 major US cities every morning and routes them to Slack or your CRM.\n\n### Quick Setup (2 min)\n1. Add your **Apify API token** in `Fetch $50k+ Building Permits`.\n2. Choose your target cities and minimum valuation threshold.\n3. Point `Deliver Lead to CRM / Slack` to your webhook.",
+        "content": "## Building permit leads\n\nEvery morning, gets newly issued building permits worth $50,000 or more and sends each one to Slack or your CRM.\n\n### Setup\n1. Create an **HTTP Header Auth** credential named `Authorization` with value `Bearer YOUR_APIFY_TOKEN` and attach it to `Fetch $50k+ Building Permits`.\n2. Choose your cities, trades and minimum value.\n3. Set `SLACK_WEBHOOK_URL`, or replace the last node with your CRM.\n4. Run it once by hand with a small `maxResults` before you turn on the schedule.",
         "height": 380,
         "width": 340,
         "color": 4
@@ -85,7 +87,7 @@
     },
     {
       "parameters": {
-        "content": "### Step 1: Fetch Municipal Permits\n- **Every Morning** runs before business hours.\n- **Fetch $50k+ Building Permits** calls `civicdataforge~permit-milestone-leads` (`$2/1k`) across NYC, Chicago, LA, Dallas, Austin, Seattle, SF, DC Metro, New Orleans, and Cincinnati.",
+        "content": "### Step 1: Get the permits\n- Calls `civicdataforge~building-permits-scraper`. The input form on its Apify page lists every city and county.\n- `onlyNewSince` is the name of your list. Each day you only get, and pay for, permits it has not given you before.\n- `maxResults` caps the rows of one run. Check the price on the Apify page.",
         "height": 220,
         "width": 460,
         "color": 5
@@ -101,7 +103,7 @@
     },
     {
       "parameters": {
-        "content": "### Step 2: Deliver to Sales / CRM\n- **Deliver Lead to CRM / Slack** sends street address, trade category, contractor name, and declared valuation straight to your sales team.",
+        "content": "### Step 2: Send each permit\n- One message for each permit, with address, trade, contractor and project value where the city publishes them.\n- Test in a private channel first.",
         "height": 220,
         "width": 340,
         "color": 6

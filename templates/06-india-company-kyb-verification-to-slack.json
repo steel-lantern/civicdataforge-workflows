@@ -1,5 +1,5 @@
 {
-  "name": "India Company KYB Verification (3.73M MCA + GLEIF + NSE) -> Slack",
+  "name": "India Company Check (MCA register, GLEIF and NSE) -> Slack",
   "nodes": [
     {
       "parameters": {},
@@ -55,7 +55,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ snapshotNameContains: $json.companyQuery, snapshotState: $json.stateFilter, maxRecords: $json.maxRecords }) }}",
+        "jsonBody": "={{ JSON.stringify({ nameContains: $json.companyQuery, state: $json.stateFilter, maxRecords: $json.maxRecords }) }}",
         "options": {
           "timeout": 120000
         }
@@ -86,7 +86,7 @@
           "conditions": [
             {
               "id": "c1",
-              "leftValue": "={{ $json.cin || $json.companyName || '' }}",
+              "leftValue": "={{ $json.cin || $json.company_name || '' }}",
               "rightValue": "",
               "operator": {
                 "type": "string",
@@ -113,7 +113,7 @@
         "url": "={{ $env.SLACK_WEBHOOK_URL }}",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: `India Company Match: *${$json.companyName || $json.legalName || 'Unknown'}*\\n• CIN: \\`${$json.cin || 'N/A'}\\`\\n• Status: ${$json.companyStatus || $json.status || 'N/A'}\\n• Class: ${$json.companyClass || 'N/A'} | State: ${$json.state || 'N/A'}\\n• Source: ${$json.source || 'CivicDataForge India Registry'}` }) }}",
+        "jsonBody": "={{ JSON.stringify({ text: `India Company Match: *${$json.company_name || 'Unknown'}*\\n• CIN: \\`${$json.cin || 'N/A'}\\`\\n• Status: ${$json.status || 'N/A'}\\n• Class: ${$json.company_class || 'N/A'} | State: ${$json.state || $json.registered_state || 'N/A'}\\n• Source: ${$json.source_url || 'see the Apify run'}` }) }}",
         "options": {
           "timeout": 30000
         }
@@ -160,7 +160,7 @@
     },
     {
       "parameters": {
-        "content": "## India Company KYB Verification (Zero Third-Party API Key)\n\nQueries `civicdataforge/india-company-registry` across 3.73M Indian MCA private/public companies (or switch input keys to `gleifNameContains` / `nseSymbols` for live daily GLEIF & NSE feeds).\n\n### Setup (2 minutes)\n1. Create an **HTTP Header Auth** credential named `Authorization` with value `Bearer YOUR_APIFY_TOKEN`.\n2. Attach it to **Run India Company Registry Actor**.\n3. Set `SLACK_WEBHOOK_URL` (or replace the last node with Slack / Google Sheets / HubSpot).\n4. Inspect live 5-row previews at `https://civicdataforge.steellantern.com/data-shop`.",
+        "content": "## India Company KYB Verification (Zero Third-Party API Key)\n\nQueries `civicdataforge/india-company-registry` for companies and LLPs in India's MCA register (or switch input keys to `gleifNameContains` / `nseSymbols` for the live GLEIF and NSE lists).\n\n### Setup (2 minutes)\n1. Create an **HTTP Header Auth** credential named `Authorization` with value `Bearer YOUR_APIFY_TOKEN`.\n2. Attach it to **Run India Company Registry Actor**.\n3. Set `SLACK_WEBHOOK_URL` (or replace the last node with Slack / Google Sheets / HubSpot).\n4. Inspect live 5-row previews at `https://civicdataforge.steellantern.com/data-shop`.",
         "height": 360,
         "width": 360,
         "color": 4
@@ -176,7 +176,7 @@
     },
     {
       "parameters": {
-        "content": "### Step 1: Parameterized Lookup\n- Supports `snapshotNameContains`, `snapshotState`, `snapshotClass`, `gleifNameContains`, and `nseSymbols`.\n- Every run also writes `REPORT.html` and `LEADS-READY.csv` to the Apify run's Key-Value Store.",
+        "content": "### Step 1: Parameterized Lookup\n- Supports `nameContains`, `cins`, `state`, `city`, `companyClass`, `gleifNameContains`, and `nseSymbols`.\n- Every run also writes `REPORT.html` and `LEADS-READY.csv` to the Apify run's Key-Value Store.",
         "height": 180,
         "width": 480,
         "color": 5

@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Run 28 Public Commercial Apify Actor Health Checks
+      - name: Run 18 public Apify product health checks
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         run: node scripts/weekly-health-check.mjs
